@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>ROTTO · stable grid</title>
+  <style>
+    /* ----- professional base (kept from previous version) ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f0f2f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      min-height: 100vh;
+      color: #1a2634;
+    }
+
+    #app {
+      max-width: 1440px;
+      width: 100%;
+    }
+
+    .brand {
+      font-size: 2.4rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 0 0 2rem 0;
+      animation: subtleRise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+      display: inline-block;
+      padding: 0.4rem 2.2rem;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 100px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+      border: 1px solid rgba(255,255,255,0.7);
+      color: #1e2b3a;
+    }
+
+    @keyframes subtleRise {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 36px;
+      box-shadow: 0 25px 45px -20px rgba(0,20,40,0.2), 0 2px 8px rgba(0,0,0,0.02);
+      padding: 2.2rem 2.4rem;
+      margin: 2rem 0;
+    }
+
+    .disclaimer {
+      background: rgba(250, 250, 252, 0.85);
+      border-left: 5px solid #3a7ca5;
+      position: relative;
+    }
+
+    .cancel-btn {
+      position: absolute;
+      top: 1.8rem;
+      right: 2.2rem;
+      background: transparent;
+      border: none;
+      font-size: 1.9rem;
+      color: #7d8b9f;
+      cursor: not-allowed;
+      opacity: 0.4;
+      transition: 0.2s;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      line-height: 1;
+    }
+
+    .cancel-btn.enabled {
+      opacity: 1;
+      cursor: pointer;
+      color: #b33c3c;
+      background: rgba(180, 70, 70, 0.05);
+    }
+
+    .vpn-row {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .vpn-link {
+      background: #1a3b4e;
+      padding: 0.9rem 2rem;
+      border-radius: 50px;
+      transition: 0.15s;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 16px -14px #0a1f2c;
+    }
+
+    .vpn-link a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vpn-link:hover {
+      background: #14465e;
+      transform: translateY(-1px);
+    }
+
+    .section-label {
+      font-size: 1.6rem;
+      font-weight: 450;
+      color: #1e2b3a;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 2rem;
+    }
+
+    #youtubeLink {
+      flex: 1 1 320px;
+      padding: 1.1rem 1.8rem;
+      font-size: 1rem;
+      background: #ffffff;
+      border: 2px solid #e2e6ec;
+      border-radius: 60px;
+      outline: none;
+      transition: 0.15s;
+      font-weight: 400;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    #youtubeLink:focus {
+      border-color: #3a7ca5;
+      box-shadow: 0 0 0 3px rgba(58,124,165,0.15);
+    }
+
+    #loadBtn {
+      background: #2c3e4f;
+      border: none;
+      color: white;
+      padding: 1.1rem 2.8rem;
+      border-radius: 60px;
+      font-weight: 500;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 10px 20px -15px #1e2b3a;
+      letter-spacing: 0.3px;
+    }
+
+    #loadBtn:hover {
+      background: #1f3243;
+      transform: scale(1.01);
+      box-shadow: 0 16px 22px -16px #0f1e2b;
+    }
+
+    .selector-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px 30px;
+    }
+
+    .pill-set {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      background: white;
+      border: 1.5px solid #dee4ed;
+      border-radius: 60px;
+      padding: 0.7rem 1.6rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #1e2b3a;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .pill.selected {
+      background: #2c3e4f;
+      border-color: #2c3e4f;
+      color: white;
+      box-shadow: 0 8px 14px -12px #0f1a24;
+    }
+
+    .custom-pill {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1.5px solid #dee4ed;
+      border-radius: 60px;
+      overflow: hidden;
+      padding-left: 1.5rem;
+    }
+
+    .custom-pill span {
+      color: #4a5f73;
+      font-size: 1rem;
+      margin-right: 8px;
+    }
+
+    #customNumber {
+      width: 85px;
+      padding: 0.7rem 0.3rem;
+      border: none;
+      background: #f0f3f8;
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .global-bar {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin: 2rem 0 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .global-btn {
+      background: white;
+      border: none;
+      padding: 1.1rem 3rem;
+      border-radius: 50px;
+      font-weight: 550;
+      font-size: 1.3rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 14px 24px -20px #2c3e4f;
+      cursor: pointer;
+      transition: all 0.18s;
+      border: 1px solid rgba(0,0,0,0.04);
+      color: #1e2b3a;
+      letter-spacing: 0.2px;
+    }
+
+    .global-btn.play {
+      background: #1a7f5c;
+      color: white;
+      box-shadow: 0 16px 24px -18px #0b4f39;
+    }
+
+    .global-btn.pause {
+      background: #b16262;
+      color: white;
+      box-shadow: 0 16px 24px -18px #6e3f3f;
+    }
+
+    .global-btn:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.02);
+      box-shadow: 0 22px 28px -18px #1e2b3a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 2rem;
+    }
+
+    .video-card {
+      background: #ffffffd9;
+      backdrop-filter: blur(4px);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 18px 30px -14px rgba(20,40,55,0.2);
+      transition: 0.25s ease;
+      border: 1px solid rgba(255,255,255,0.8);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: cardFade 0.35s forwards;
+    }
+
+    @keyframes cardFade {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .video-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 28px 38px -16px #1f3343;
+    }
+
+    .iframe-holder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #121f2b;
+    }
+
+    .iframe-holder iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .floating-plus {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 68px;
+      height: 68px;
+      background: #2c3e4f;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      box-shadow: 0 18px 30px -12px #121f2b;
+      border: 2px solid rgba(255,255,255,0.7);
+      cursor: pointer;
+      transition: 0.2s;
+      z-index: 99;
+      backdrop-filter: blur(8px);
+      font-weight: 300;
+    }
+
+    .floating-plus:hover {
+      background: #1f3243;
+      transform: scale(1.06) rotate(180deg);
+    }
+
+    @media (max-width: 600px) {
+      .brand { font-size: 1.9rem; }
+      .card { padding: 1.8rem; }
+      .floating-plus { width: 60px; height: 60px; font-size: 2.5rem; bottom: 20px; right: 20px; }
+      .global-btn { font-size: 1.2rem; padding: 0.9rem 2rem; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-note {
+      color: #4e647b;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div style="display: flex; justify-content: center;">
+    <div class="brand">⚡ ROTTO · pro</div>
+  </div>
+
+  <!-- DISCLAIMER (unchanged) -->
+  <div id="disclaimerSection" class="card disclaimer">
+    <button id="cancelBtn" class="cancel-btn" disabled>✕ Cancel</button>
+    <div style="font-size: 1.7rem; font-weight: 430; display: flex; gap: 12px; align-items: center;">
+      <span>📋</span> <span>Disclaimer & awareness</span>
+    </div>
+    <div class="vpn-row">
+      <div class="vpn-link">
+        <a href="https://play.google.com/store/apps/details?id=com.browsec.vpn" target="_blank" rel="noopener">
+          🔒 <span>Browsec VPN (official)</span>
+        </a>
+      </div>
+      <span style="color: #2f455b;">recommended for privacy</span>
+    </div>
+    <p class="text-note" style="margin-top: 2rem;">⏳ Cancel activates after 5 seconds — top right.</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div id="inputCard" class="card hidden">
+    <div class="section-label">
+      <span>🎥</span> Paste YouTube link
+    </div>
+    <div class="link-group">
+      <!-- Use a universally embeddable video as default (Rick Astley) -->
+      <input type="url" id="youtubeLink" placeholder="https://youtube.com/watch?v=..." value="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+      <button id="loadBtn">⏏️ Load grid</button>
+    </div>
+
+    <div class="selector-area">
+      <div class="pill-set">
+        <span class="pill" data-num="5">5</span>
+        <span class="pill" data-num="10">10</span>
+        <span class="pill" data-num="15">15</span>
+        <span class="pill" data-num="20">20</span>
+        <span class="pill" data-num="25">25</span>
+        <span class="pill" data-num="30">30</span>
+        <span class="pill" data-num="35">35</span>
+        <span class="pill" data-num="40">40</span>
+      </div>
+      <div class="custom-pill">
+        <span>custom</span>
+        <input type="number" id="customNumber" min="1" max="50" value="5">
+      </div>
+    </div>
+    <p class="text-note">⬇️ choose count & load — up to 50 players</p>
+  </div>
+
+  <!-- GRID + CONTROLS -->
+  <div id="gridSection" class="hidden">
+    <div class="global-bar">
+      <button id="playAllBtn" class="global-btn play">▶️ Play all</button>
+      <button id="pauseAllBtn" class="global-btn pause">⏸️ Pause all</button>
+    </div>
+    <div id="videoGrid" class="grid"></div>
+  </div>
+
+  <!-- floating plus -->
+  <div id="plusBtn" class="floating-plus hidden">+</div>
+</div>
+
+<script>
+  (function() {
+    // --- state with proper cleanup ---
+    let players = [];                 // array of YT.Player objects
+    let currentVideoId = 'dQw4w9WgXcQ'; // Rick Astley — always embeddable
+    let playerCount = 5;
+    let cancelEnabled = false;
+    let apiReady = false;
+    let cycleTimer = null;
+
+    // DOM elements
+    const disclaimer = document.getElementById('disclaimerSection');
+    const inputCard = document.getElementById('inputCard');
+    const gridSection = document.getElementById('gridSection');
+    const plusBtn = document.getElementById('plusBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const loadBtn = document.getElementById('loadBtn');
+    const linkInput = document.getElementById('youtubeLink');
+    const customNumber = document.getElementById('customNumber');
+    const videoGrid = document.getElementById('videoGrid');
+    const playAll = document.getElementById('playAllBtn');
+    const pauseAll = document.getElementById('pauseAllBtn');
+    const pills = document.querySelectorAll('.pill');
+
+    // --- enable cancel after 5s ---
+    setTimeout(() => {
+      cancelEnabled = true;
+      cancelBtn.disabled = false;
+      cancelBtn.classList.add('enabled');
+    }, 5000);
+
+    cancelBtn.addEventListener('click', () => {
+      if (!cancelEnabled) return;
+      disclaimer.classList.add('hidden');
+      inputCard.classList.remove('hidden');
+    });
+
+    // --- preset pills ---
+    pills.forEach(p => {
+      p.addEventListener('click', () => {
+        pills.forEach(pill => pill.classList.remove('selected'));
+        p.classList.add('selected');
+        const val = parseInt(p.dataset.num, 10);
+        if (!isNaN(val)) {
+          customNumber.value = val;
+          playerCount = val;
+        }
+      });
+    });
+
+    customNumber.addEventListener('input', () => {
+      let val = parseInt(customNumber.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 50) val = 50;
+      customNumber.value = val;
+      playerCount = val;
+      pills.forEach(p => p.classList.remove('selected'));
+    });
+
+    // --- helper: extract video ID (robust) ---
+    function extractVideoId(url) {
+      if (!url) return null;
+      const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([^&?#]+)/;
+      const match = url.match(regex);
+      return match ? match[1] : null;
+    }
+
+    // --- create an iframe with origin parameter to avoid Error 153 ---
+    function createIframeElement(videoId) {
+      const iframe = document.createElement('iframe');
+      // Important: add origin parameter to match the current page (prevents configuration errors)
+      const origin = encodeURIComponent(window.location.origin);
+      iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=0&origin=${origin}`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      return iframe;
+    }
+
+    // --- create a card with iframe and return the iframe ---
+    function createCard(videoId) {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      const holder = document.createElement('div');
+      holder.className = 'iframe-holder';
+      const iframe = createIframeElement(videoId);
+      holder.appendChild(iframe);
+      card.appendChild(holder);
+      videoGrid.appendChild(card);
+      return iframe;
+    }
+
+    // --- destroy all existing players (cleanup before new load) ---
+    function destroyAllPlayers() {
+      players.forEach(p => {
+        try { p.destroy(); } catch (e) { /* ignore */ }
+      });
+      players = [];
+    }
+
+    // --- create a YT.Player from an iframe and return it ---
+    function createPlayerFromIframe(iframe) {
+      if (!apiReady) throw new Error('API not ready');
+      return new YT.Player(iframe, {
+        events: {
+          onError: (e) => {
+            console.warn('Player error:', e.data);
+            // You could optionally display a message on the card, but we keep console.
+          }
+        }
+      });
+    }
+
+    // --- instantiate players for all current iframes (used after load) ---
+    function initAllPlayers() {
+      if (!apiReady) return;
+      const iframes = document.querySelectorAll('#videoGrid iframe');
+      // First destroy any existing players (should be empty if we called destroyAllPlayers, but safe)
+      destroyAllPlayers();
+      iframes.forEach(iframe => {
+        try {
+          const player = createPlayerFromIframe(iframe);
+          players.push(player);
+        } catch (e) {
+          console.warn('Failed to create player:', e);
+        }
+      });
+    }
+
+    // --- 60s pause → 3s wait → resume cycle ---
+    function startAutoCycle() {
+      if (cycleTimer) clearTimeout(cycleTimer);
+      cycleTimer = setTimeout(() => {
+        players.forEach(p => { try { p.pauseVideo(); } catch (e) {} });
+        console.log('⏸️ auto-pause (60s)');
+
+        setTimeout(() => {
+          players.forEach(p => { try { p.playVideo(); } catch (e) {} });
+          console.log('▶️ auto-resume (after 3s)');
+          startAutoCycle(); // re-schedule
+        }, 3000);
+      }, 60000);
+    }
+
+    function resetCycle() {
+      if (cycleTimer) clearTimeout(cycleTimer);
+      startAutoCycle();
+    }
+
+    // --- load button action (with full cleanup) ---
+    loadBtn.addEventListener('click', () => {
+      const raw = linkInput.value.trim();
+      const vid = extractVideoId(raw);
+      if (!vid) {
+        alert('Please enter a valid YouTube link');
+        return;
+      }
+      currentVideoId = vid;
+      let cnt = parseInt(customNumber.value, 10);
+      if (isNaN(cnt) || cnt < 1) cnt = 5;
+      if (cnt > 50) cnt = 50;
+      playerCount = cnt;
+
+      // --- clean up previous grid and players ---
+      destroyAllPlayers();
+      videoGrid.innerHTML = ''; // remove all cards
+
+      // --- create new iframes ---
+      for (let i = 0; i < playerCount; i++) {
+        createCard(currentVideoId);
+      }
+
+      // show grid & plus
+      gridSection.classList.remove('hidden');
+      plusBtn.classList.remove('hidden');
+
+      // if API ready, instantiate players, else wait
+      if (apiReady) {
+        initAllPlayers();
+      } else {
+        const wait = setInterval(() => {
+          if (apiReady) {
+            clearInterval(wait);
+            initAllPlayers();
+          }
+        }, 100);
+      }
+
+      resetCycle();
+    });
+
+    // --- plus button: add one more video card and its player ---
+    plusBtn.addEventListener('click', () => {
+      if (!currentVideoId) {
+        alert('Load a video first');
+        return;
+      }
+      // create new iframe card
+      const newIframe = createCard(currentVideoId);
+
+      // create player for this new iframe if API ready
+      if (apiReady) {
+        try {
+          const newPlayer = createPlayerFromIframe(newIframe);
+          players.push(newPlayer);
+        } catch (e) {
+          console.warn('plus player error', e);
+        }
+      } else {
+        // if API not ready yet, it will be picked up later? but we can wait.
+        const wait = setInterval(() => {
+          if (apiReady) {
+            clearInterval(wait);
+            try {
+              const newPlayer = createPlayerFromIframe(newIframe);
+              players.push(newPlayer);
+            } catch (e) {}
+          }
+        }, 100);
+      }
+      resetCycle(); // restart timer
+    });
+
+    // --- global play/pause ---
+    playAll.addEventListener('click', () => {
+      players.forEach(p => { try { p.playVideo(); } catch (e) {} });
+    });
+
+    pauseAll.addEventListener('click', () => {
+      players.forEach(p => { try { p.pauseVideo(); } catch (e) {} });
+    });
+
+    // --- load YouTube IFrame API ---
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function() {
+      apiReady = true;
+      console.log('✅ YouTube API ready');
+      // if there are already iframes (e.g., after load before API ready), init them
+      if (document.querySelectorAll('#videoGrid iframe').length > 0) {
+        initAllPlayers();
+      }
+    };
+
+    // --- select default pill (5) ---
+    document.querySelector('.pill[data-num="5"]').classList.add('selected');
+    customNumber.value = 5;
+    playerCount = 5;
+  })();
+</script>
+<!-- FIXES: 
+     1. Added 'origin' parameter to iframe src (prevents Error 153)
+     2. Properly destroy old players before creating new ones
+     3. Create players individually on plus without rebuilding all
+     4. Use Rick Astley as default (always embeddable)
+     5. Improved error handling (console only, keeps UI clean)
+-->
+</body>
+</html>
